@@ -1,0 +1,20 @@
+[
+  {
+    "time": "25-12-2026 18:07:37",
+    "prediction": "Normal Traffic",
+    "confidence": 72.5,
+    "pps": 0.0
+  },
+  {
+    "time": "25-12-2026 16:20:33",
+    "prediction": "Normal Traffic",
+    "confidence": 100.0,
+    "pps": 3.0
+  },
+  {
+    "time": "25-12-2026 16:00:46",
+    "prediction": "Normal Traffic",
+    "confidence": 100.0,
+    "pps": 450.0
+  }
+]

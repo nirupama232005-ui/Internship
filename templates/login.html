@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDoS Guard | Login</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="brand-mark">◈</div>
+    <p class="eyebrow">NETWORK SECURITY PLATFORM</p>
+    <h1>Welcome back</h1><p class="muted">Sign in to access your monitoring dashboard.</p>
+    {% with messages = get_flashed_messages() %}{% if messages %}
+      <div class="flash">{% for message in messages %}{{ message }}{% endfor %}</div>
+    {% endif %}{% endwith %}
+    <form method="POST">
+      <label>Username</label><input name="username" placeholder="Enter username" required>
+      <label>Password</label><input type="password" name="password" placeholder="Enter password" required>
+      <button class="primary-btn" type="submit">Sign in <span>→</span></button>
+    </form>
+    <div class="demo-box"><b>Demo login</b><br>Username: <code>admin</code> &nbsp; Password: <code>admin123</code></div>
+    <p class="tiny">Educational demonstration · Use demo credentials only</p>
+  </main>
+</body></html>

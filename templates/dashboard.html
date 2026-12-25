@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDoS Guard | Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="logo">◈ DDOS <span class="logo-light">GUARD</span></div>
+    <p class="nav-label">MAIN MENU</p>
+    <a href="#overview" class="nav-item active">▦ Dashboard</a>
+    <a href="#prediction" class="nav-item">◈ Attack Prediction</a>
+    <a href="#csv" class="nav-item">▤ CSV Analysis</a>
+    <a href="#monitor" class="nav-item">◉ Live Monitoring</a>
+    <a href="#history" class="nav-item">◷ History</a>
+
+    <div class="sidebar-bottom">
+      <div class="user-dot">A</div>
+      <div>Administrator<small>Security Analyst</small></div>
+      <a href="{{ url_for('logout') }}" class="logout">↪</a>
+    </div>
+  </aside>
+
+  <main class="main-content" id="overview">
+
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">NETWORK SECURITY CENTER</p>
+        <h1>Security Dashboard</h1>
+      </div>
+      <div class="top-right">
+        <span class="status-dot"></span>
+        System Online
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+      </div>
+    </header>
+
+    <section class="welcome-row">
+      <div>
+        <h2>Welcome to DDoS Guard!</h2>
+        <p class="muted">Monitor and analyse network traffic using machine learning.</p>
+      </div>
+      <span class="date-pill">SECURITY OVERVIEW</span>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          {% for message in messages %}{{ message }}{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-head">MODEL STATUS</div>
+        <strong>Active</strong>
+        <small class="green">● Prediction model loaded</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-head">MONITORING</div>
+        <strong>Online</strong>
+        <small>Simulated traffic monitoring</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-head">SECURITY</div>
+        <strong>Ready</strong>
+        <small>Network analysis available</small>
+      </div>
+    </section>
+
+    <section class="content-grid" id="prediction">
+
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Traffic Attack Prediction</h2>
+            <p class="muted">Enter network traffic values for analysis.</p>
+          </div>
+          <span class="tag">ML MODEL</span>
+        </div>
+
+        <form action="{{ url_for('predict') }}" method="POST" class="prediction-form">
+
+          <div class="field">
+            <label>Packets Per Second</label>
+            <input type="number" name="packets_per_second" min="0" step="any" placeholder="Example: 450" required>
+          </div>
+
+          <div class="field">
+            <label>Bytes Per Second</label>
+            <input type="number" name="bytes_per_second" min="0" step="any" placeholder="Example: 250000" required>
+          </div>
+
+          <div class="field">
+            <label>Flow Duration</label>
+            <input type="number" name="flow_duration" min="0" step="any" placeholder="Example: 30" required>
+          </div>
+
+          <div class="field">
+            <label>Unique Sources</label>
+            <input type="number" name="unique_sources" min="0" step="any" placeholder="Example: 12" required>
+          </div>
+
+          <div class="field full">
+            <label>SYN Ratio (0 to 1)</label>
+            <input type="number" name="syn_ratio" min="0" max="1" step="0.01" placeholder="Example: 0.25" required>
+            <p class="hint">Enter a value between 0 and 1.</p>
+          </div>
+
+          <button type="submit" class="primary-btn full">Analyse Network Traffic →</button>
+        </form>
+
+        <p class="form-note">Educational ML demonstration. Results depend on the demo model and supplied values.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Security Analysis</h2>
+            <p class="muted">Illustrative prediction categories</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="securityChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span><i style="background:#20b486"></i> Normal</span>
+          <span><i style="background:#f06470"></i> Potential Attack</span>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="panel module-panel" id="csv">
+      <div class="panel-title">
+        <div>
+          <h2>CSV Dataset Analysis</h2>
+          <p class="muted">Upload a network traffic CSV dataset.</p>
+        </div>
+        <span class="tag">DATASET</span>
+      </div>
+
+      <form action="{{ url_for('upload_csv') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+        <div class="field">
+          <label>Select CSV Dataset</label>
+          <input type="file" name="csv_file" accept=".csv" required>
+        </div>
+        <button type="submit" class="primary-btn">Upload & Analyse →</button>
+      </form>
+
+      <p class="form-note">CSV format only. Maximum file size: 5 MB.</p>
+
+      {% if csv_result is defined and csv_result %}
+        <div class="csv-results">
+          <h3>Dataset Analysis Result</h3>
+          <p>{{ csv_result }}</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel module-panel">
+      <div class="panel-title">
+        <div>
+          <h2>PDF Security Report</h2>
+          <p class="muted">Download the prediction history report.</p>
+        </div>
+        <span class="tag">REPORT</span>
+      </div>
+      <a href="{{ url_for('download_report') }}" class="primary-btn report-link">↓ Download PDF Report</a>
+    </section>
+
+    <section class="panel module-panel" id="monitor">
+      <div class="panel-title">
+        <div>
+          <h2>Live Traffic Monitoring</h2>
+          <p class="muted">Illustrative simulated network traffic.</p>
+        </div>
+        <span class="tag">SIMULATION</span>
+      </div>
+
+      <div class="monitor-grid">
+        <div class="stat-card">
+          <div class="stat-head">PACKETS / SECOND</div>
+          <strong id="livePackets">--</strong>
+          <small>Simulated traffic</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-head">BYTES / SECOND</div>
+          <strong id="liveBytes">--</strong>
+          <small>Simulated bandwidth</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-head">SOURCE COUNT</div>
+          <strong id="liveSources">--</strong>
+          <small>Simulated sources</small>
+        </div>
+      </div>
+
+      <p class="monitor-status">Monitoring status: <strong>● Simulation running</strong></p>
+      <p class="form-note">This module does not capture actual network packets.</p>
+    </section>
+
+    <section class="panel module-panel" id="history">
+      <div class="panel-title">
+        <div>
+          <h2>Prediction History</h2>
+          <p class="muted">Previously analysed traffic records.</p>
+        </div>
+        <span class="tag">HISTORY</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>TIME</th>
+              <th>PACKETS/SEC</th>
+              <th>BYTES/SEC</th>
+              <th>PREDICTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if history is defined and history %}
+              {% for item in history %}
+                <tr>
+                  <td>{{ item.get('timestamp', 'N/A') }}</td>
+                  <td>{{ item.get('packets_per_second', 'N/A') }}</td>
+                  <td>{{ item.get('bytes_per_second', 'N/A') }}</td>
+                  <td>{{ item.get('prediction', 'N/A') }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="empty">No prediction history available yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      DDoS Guard · Machine Learning Security Demonstration · Academic Project
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const chartCanvas = document.getElementById("securityChart");
+
+if (chartCanvas && typeof Chart !== "undefined") {
+  new Chart(chartCanvas, {
+    type: "doughnut",
+    data: {
+      labels: ["Normal", "Potential Attack"],
+      datasets: [{
+        data: [70, 30],
+        backgroundColor: ["#20b486", "#f06470"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "72%",
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+async function updateLiveData() {
+  try {
+    const response = await fetch("{{ url_for('live_data') }}");
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    document.getElementById("livePackets").textContent =
+      data.packets_per_second ?? "--";
+
+    document.getElementById("liveBytes").textContent =
+      data.bytes_per_second ?? "--";
+
+    document.getElementById("liveSources").textContent =
+      data.unique_sources ?? "--";
+
+  } catch (error) {
+    console.log("Simulation data unavailable.");
+  }
+}
+
+updateLiveData();
+setInterval(updateLiveData, 3000);
+</script>
+</body>
+</html>
