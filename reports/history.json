@@ -1,5 +1,11 @@
 [
   {
+    "time": "25-12-2026 18:39:59",
+    "prediction": "Normal Traffic",
+    "confidence": 72.5,
+    "pps": 2.0
+  },
+  {
     "time": "25-12-2026 18:07:37",
     "prediction": "Normal Traffic",
     "confidence": 72.5,
