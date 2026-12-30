@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDoS Guard | Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="logo"><span>◈</span> DDoS<span class="logo-light">Guard</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-item active" href="/dashboard">▦ &nbsp; Dashboard</a>
+    <a class="nav-item" href="#predict">⌁ &nbsp; Traffic prediction</a>
+    <a class="nav-item" href="#history">◷ &nbsp; Prediction history</a>
+    <div class="sidebar-bottom"><div class="user-dot">A</div><div><b>Administrator</b><small>Demo account</small></div><a class="logout" href="/logout" title="Logout">↪</a></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><p class="eyebrow">OVERVIEW</p><h1>Security Dashboard</h1></div><div class="top-right"><span class="status-dot"></span> Demo system active <a class="logout-btn" href="/logout">Logout</a></div></header>
+    <section class="welcome-row"><div><h2>Network overview</h2><p class="muted">Review traffic classifications from the prediction demo.</p></div><span class="date-pill" id="today"></span></section>
+    <section class="stat-grid">
+      <article class="stat-card"><div class="stat-head">TOTAL PREDICTIONS <span>▦</span></div><strong>{{ total }}</strong><small>Recorded this session</small></article>
+      <article class="stat-card"><div class="stat-head">NORMAL TRAFFIC <span class="green">●</span></div><strong>{{ normal_count }}</strong><small>Classified as normal</small></article>
+      <article class="stat-card"><div class="stat-head">POTENTIAL DDOS <span class="red">●</span></div><strong>{{ ddos_count }}</strong><small>Flagged for review</small></article>
+    </section>
+    <section class="content-grid">
+      <article class="panel prediction-panel" id="predict">
+        <div class="panel-title"><div><h2>Traffic prediction</h2><p class="muted">Enter traffic summary values to classify.</p></div><span class="tag">RANDOM FOREST</span></div>
+        {% with messages = get_flashed_messages() %}{% if messages %}
+          <div class="flash result-flash">{% for message in messages %}{{ message }}{% endfor %}</div>
+        {% endif %}{% endwith %}
+        <form method="POST" action="/predict" class="prediction-form">
+          <div class="field"><label>Packets per second</label><input type="number" name="packets_per_second" min="0" step="any" placeholder="e.g. 450" required></div>
+          <div class="field"><label>Bytes per second</label><input type="number" name="bytes_per_second" min="0" step="any" placeholder="e.g. 250000" required></div>
+          <div class="field"><label>Flow duration (seconds)</label><input type="number" name="flow_duration" min="0" step="any" placeholder="e.g. 30" required></div>
+          <div class="field"><label>Unique source count</label><input type="number" name="unique_sources" min="0" step="1" placeholder="e.g. 12" required></div>
+          <div class="field full"><label>SYN packet ratio <span class="hint">(0 to 1)</span></label><input type="number" name="syn_ratio" min="0" max="1" step="0.01" placeholder="e.g. 0.25" required></div>
+          <button class="primary-btn full" type="submit">Analyze traffic <span>→</span></button>
+        </form>
+        <p class="form-note">This demo uses synthetic training data. Treat results as educational indicators, not a real security alert.</p>
+      </article>
+      <article class="panel chart-panel"><div class="panel-title"><div><h2>Prediction distribution</h2><p class="muted">Based on saved demo predictions</p></div></div>
+        <div class="chart-wrap"><canvas id="trafficChart"></canvas></div>
+        <div class="chart-legend"><span><i class="legend-green"></i> Normal</span><span><i class="legend-red"></i> Potential DDoS</span></div>
+      </article>
+    </section>
+    <section class="panel history-panel" id="history">
+      <div class="panel-title"><div><h2>Recent predictions</h2><p class="muted">Latest classifications</p></div><span class="tag">LATEST 8</span></div>
+      <div class="table-wrap"><table><thead><tr><th>TIME</th><th>CLASSIFICATION</th><th>MODEL CONFIDENCE</th><th>PACKETS / SEC</th></tr></thead><tbody>
+      {% for item in history %}
+      <tr><td>{{ item.time }}</td><td><span class="pill {{ 'pill-red' if item.prediction == 'Potential DDoS' else 'pill-green' }}">{{ item.prediction }}</span></td><td>{{ item.confidence }}%</td><td>{{ item.pps }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No predictions yet. Enter traffic values above to begin.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <footer> DDoS Guard · Academic demonstration project · Not for production security decisions</footer>
+  </main>
+</div>
+<script>
+  const normalCount = {{ normal_count|tojson }};
+  const ddosCount = {{ ddos_count|tojson }};
+  const ctx = document.getElementById('trafficChart');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: ['Normal Traffic', 'Potential DDoS'], datasets: [{ data: [normalCount, ddosCount], backgroundColor: ['#20b486', '#f06470'], borderWidth: 0, hoverOffset: 5 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
+  });
+  document.getElementById('today').textContent = new Date().toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body></html>
